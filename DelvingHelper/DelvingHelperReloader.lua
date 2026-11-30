@@ -1,4 +1,4 @@
--- DelvingHelperReloader.lua
+-- DelvingHelperReloader v1.0.1
 -- Dedicated separate-apartment reloader for DelvingHelper.
 import "Turbine";
 import "Turbine.UI";
