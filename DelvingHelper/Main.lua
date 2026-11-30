@@ -5,7 +5,7 @@ import "Turbine.UI.Lotro";
 import "DelvingHelper.Data";
 
 -- ============================================================================
--- DelvingHelper v1.5.24
+-- DelvingHelper v1.5.27
 -- Dedicated Delving Writs Farm, Mission Pools & Burglar Speedrun Tracker
 -- Developed by Kroft
 -- Strict 7-bit ASCII text only to avoid '??' glyph rendering issues in LOTRO.
@@ -15,7 +15,7 @@ DelvingHelper = DelvingHelper or {};
 local DH = DelvingHelper;
 local D = DelvingHelper.Data;
 
-local PLUGIN_VERSION = "1.5.24";
+local PLUGIN_VERSION = "1.5.27";
 
 -- ----------------------------------------------------------------------------
 -- Safe Callback Registration
@@ -732,7 +732,7 @@ local function ShowColorLegendDialog()
             {
                 title = "BLUE / CYAN: Tactical Alerts & Crucial Mechanics",
                 color = Colors.Cyan,
-                desc = "Crucial combat mechanics or special conditions! Cleanse Damage Reflect immediately or burst boss before escape ('Down on the Farm', 'Caranost Command Post'). Also marks Duo Recommended missions."
+                desc = "Crucial combat mechanics or special conditions! Cleanse Damage Reflect immediately or burst boss before escape ('Down on the Farm'). Also marks Duo Recommended missions."
             },
             {
                 title = "GOLD: Speedrun Farming Routes",
