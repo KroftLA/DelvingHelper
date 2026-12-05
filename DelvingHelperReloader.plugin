@@ -4,7 +4,7 @@
         <Name>DelvingHelperReloader</Name>
         <Author>Kroft</Author>
         <Version>1.0.1</Version>
-        <Description>Companion reloader for DelvingHelper v1.5.28.</Description>
+        <Description>Companion reloader for DelvingHelper v1.5.30.</Description>
         <Image>DelvingHelper/icon.tga</Image>
     </Information>
     <Package>DelvingHelper.DelvingHelperReloader</Package>

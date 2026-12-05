@@ -4,11 +4,10 @@
 
 ---
 
-## What's New in v1.5.28
+## What's New in v1.5.30
 
-* **Herne and Andrath quest givers:**
-  * Herne missions now list *Hithriel* at `50.1S, 44.7W`.
-  * Andrath missions now list *Baglan* at `37.6S, 49.8W`.
+* **Thursday Cardolan missions:**
+  * Added *"Down on the Farm"*, *"The Ruins of Amon Firn"* (Andrath), and *"The Accursed Flame"* (Herne) to Thursday rotation lists and Burglar speedrun recommendations.
 
 ---
 
@@ -29,7 +28,7 @@
 
 ## 📦 Installation
 
-1. Download the latest release from the [Releases](https://github.com/KroftLA/DelvingHelper/releases) page (`DelvingHelper_v1.5.28.zip`).
+1. Download the latest release from the [Releases](https://github.com/KroftLA/DelvingHelper/releases) page (`DelvingHelper_v1.5.30.zip`).
 2. Extract the archive into your LOTRO plugins folder:
    ```text
    Documents\The Lord of the Rings Online\Plugins\

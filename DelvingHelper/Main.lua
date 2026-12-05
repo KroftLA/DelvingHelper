@@ -5,7 +5,7 @@ import "Turbine.UI.Lotro";
 import "DelvingHelper.Data";
 
 -- ============================================================================
--- DelvingHelper v1.5.28
+-- DelvingHelper v1.5.34
 -- Dedicated Delving Writs Farm, Mission Pools & Burglar Speedrun Tracker
 -- Developed by Kroft
 -- Strict 7-bit ASCII text only to avoid '??' glyph rendering issues in LOTRO.
@@ -15,7 +15,7 @@ DelvingHelper = DelvingHelper or {};
 local DH = DelvingHelper;
 local D = DelvingHelper.Data;
 
-local PLUGIN_VERSION = "1.5.28";
+local PLUGIN_VERSION = "1.5.34";
 
 -- ----------------------------------------------------------------------------
 -- Safe Callback Registration
@@ -195,7 +195,7 @@ local defaultSettings = {
     winX = 180,
     winY = 100,
     winW = 660,
-    winH = 680,
+    winH = 700,
     winVisible = false,
 
     iconX = 220,
@@ -227,13 +227,16 @@ local defaultSettings = {
     dailyGoal = 10,
     weeklyGoal = 15,
     weekly45Goal = 45,
+    deeperGoal = 15,
     countDaily = 0,          -- High tier delvings (tier 6 and higher) (0/10)
     countWeekly = 0,         -- On A Mission (Weekly) (0/15)
     countWeekly45 = 0,       -- On A Continuing Mission (Weekly) (0/45)
+    countDeeper = 13,        -- Delve Deeper (Weekly) (13/15)
     manualOffset = 0,
     manualOffsetDaily = 0,
     manualOffsetWeekly = 0,
     manualOffsetWeekly45 = 0,
+    manualOffsetDeeper = 13,
     showTravelTray = true,   -- Collapsible Fast Travel & Return Maps tray (Option 3)
     customTravelSlots = {},  -- [slotId] = { type = shortcutType, data = shortcutData }
 };
@@ -292,7 +295,7 @@ local function LoadSettings()
     end
 
     DH.settings.winW = 660;
-    DH.settings.winH = 680;
+    DH.settings.winH = 700;
 
     if type(DH.settings.favorites) ~= "table" then
         DH.settings.favorites = {};
@@ -374,6 +377,18 @@ local function LoadSettings()
         DH.settings.weekly45Goal = 45;
     end
 
+    if DH.settings.deeperGoal == nil then
+        DH.settings.deeperGoal = 15;
+    end
+
+    if DH.settings.countDeeper == nil then
+        DH.settings.countDeeper = 13;
+    end
+
+    if DH.settings.manualOffsetDeeper == nil then
+        DH.settings.manualOffsetDeeper = DH.settings.countDeeper;
+    end
+
     DH.settings.winVisible = false;
 
     DetectPlayer();
@@ -428,6 +443,31 @@ local function CountCompletedWeekly45()
     return total;
 end
 
+local function CountCompletedDeeper()
+    local maxGoal = (DH.settings and DH.settings.deeperGoal) or 15;
+    local total = (DH.settings and DH.settings.countDeeper) or 0;
+    if total < 0 then total = 0; end
+    if total > maxGoal then total = maxGoal; end
+    return total;
+end
+
+-- On a Mission (Weekly) and Delve Deeper (Weekly) are the same 15 missions at any tier.
+local function SetMission15Count(n)
+    if n == nil then return end
+    local weeklyMax = (DH.settings and DH.settings.weeklyGoal) or 15;
+    local deeperMax = (DH.settings and DH.settings.deeperGoal) or 15;
+    local weekly = n;
+    local deeper = n;
+    if weekly < 0 then weekly = 0; end
+    if deeper < 0 then deeper = 0; end
+    if weekly > weeklyMax then weekly = weeklyMax; end
+    if deeper > deeperMax then deeper = deeperMax; end
+    DH.settings.countWeekly = weekly;
+    DH.settings.manualOffsetWeekly = weekly;
+    DH.settings.countDeeper = deeper;
+    DH.settings.manualOffsetDeeper = deeper;
+end
+
 local function CountCompletedToday()
     return CountCompletedDaily();
 end
@@ -468,12 +508,15 @@ local function CheckDailyReset(timeTable)
             local curDaily = CountCompletedDaily();
             local curWeekly = CountCompletedWeekly();
             local curWeekly45 = CountCompletedWeekly45();
+            local curDeeper = CountCompletedDeeper();
             local dailyGoal = DH.settings.dailyGoal or 10;
             local weeklyGoal = DH.settings.weeklyGoal or 15;
             local weekly45Goal = DH.settings.weekly45Goal or 45;
+            local deeperGoal = DH.settings.deeperGoal or 15;
             local dailyDone = (curDaily >= dailyGoal);
             local weeklyDone = (curWeekly >= weeklyGoal);
             local weekly45Done = (curWeekly45 >= weekly45Goal);
+            local deeperDone = (curDeeper >= deeperGoal);
 
             -- Reset individual mission checkboxes for the new week's rotation pool
             DH.settings.completedMissions = {};
@@ -509,14 +552,24 @@ local function CheckDailyReset(timeTable)
                 DH.settings.manualOffsetWeekly45 = curWeekly45;
             end
 
+            -- 15 Delvings wrapper (Delve Deeper)
+            if deeperDone then
+                DH.settings.countDeeper = 0;
+                DH.settings.manualOffsetDeeper = 0;
+            else
+                -- Incomplete (e.g. 13/15): preserve exact progress!
+                DH.settings.countDeeper = curDeeper;
+                DH.settings.manualOffsetDeeper = curDeeper;
+            end
+
             DH.settings.weekKey = curWeekKey;
             SaveSettings();
             if RefreshMainWindow then RefreshMainWindow(); end
             if RefreshIconBadge then RefreshIconBadge(); end
 
             if DH.settings.announceChat then
-                Turbine.Shell.WriteLine(string.format("<rgb=#55FF55>[DelvingHelper] Weekly Reset: Delvings (%d/%d), Missions (%d/%d), Continuing (%d/%d) progress updated.</rgb>",
-                    curDaily, dailyGoal, curWeekly, weeklyGoal, curWeekly45, weekly45Goal));
+                Turbine.Shell.WriteLine(string.format("<rgb=#55FF55>[DelvingHelper] Weekly Reset: Delvings (%d/%d), Deeper (%d/%d), Missions (%d/%d), Continuing (%d/%d) progress updated.</rgb>",
+                    curDaily, dailyGoal, curDeeper, deeperGoal, curWeekly, weeklyGoal, curWeekly45, weekly45Goal));
             end
         else
             DH.settings.weekKey = curWeekKey;
@@ -613,9 +666,11 @@ local function ResetProgressToday()
     DH.settings.manualOffsetDaily = 0;
     DH.settings.manualOffsetWeekly = 0;
     DH.settings.manualOffsetWeekly45 = 0;
+    DH.settings.manualOffsetDeeper = 0;
     DH.settings.countDaily = 0;
     DH.settings.countWeekly = 0;
     DH.settings.countWeekly45 = 0;
+    DH.settings.countDeeper = 0;
     SaveSettings();
     if RefreshMainWindow then RefreshMainWindow(); end
     if RefreshIconBadge then RefreshIconBadge(); end
@@ -952,7 +1007,7 @@ local function CreateDelvingIcon()
     end
 
     local tooltip = Turbine.UI.Window();
-    tooltip:SetSize(280, 92);
+    tooltip:SetSize(280, 108);
     tooltip:SetBackColor(Turbine.UI.Color(0.92, 0.05, 0.06, 0.08));
     tooltip:SetVisible(false);
     tooltip:SetMouseVisible(false);
@@ -966,14 +1021,14 @@ local function CreateDelvingIcon()
         b:SetBackColor(Colors.BorderGold);
     end
     AddTooltipBorder(0, 0, 280, 1);
-    AddTooltipBorder(0, 91, 280, 1);
-    AddTooltipBorder(0, 0, 1, 92);
-    AddTooltipBorder(279, 0, 1, 92);
+    AddTooltipBorder(0, 107, 280, 1);
+    AddTooltipBorder(0, 0, 1, 108);
+    AddTooltipBorder(279, 0, 1, 108);
 
     local lblTooltip = Turbine.UI.Label();
     lblTooltip:SetParent(tooltip);
     lblTooltip:SetPosition(6, 4);
-    lblTooltip:SetSize(268, 84);
+    lblTooltip:SetSize(268, 100);
     lblTooltip:SetFont(Turbine.UI.Lotro.Font.Verdana12);
     lblTooltip:SetForeColor(Colors.BrightGold);
     lblTooltip:SetText("");
@@ -986,12 +1041,14 @@ local function CreateDelvingIcon()
         local dailyCount = CountCompletedDaily();
         local weeklyCount = CountCompletedWeekly();
         local weekly45Count = CountCompletedWeekly45();
+        local deeperCount = CountCompletedDeeper();
         local profile = GetEffectiveProfile();
 
         lblTooltip:SetText(string.format(
             "Delving Helper v%s\n" ..
             "Profile: %s | %s\n" ..
             "Delvings: %d/%d\n" ..
+            "Deeper: %d/%d\n" ..
             "Missions: %d/%d\n" ..
             "Continuing: %d/%d",
             PLUGIN_VERSION,
@@ -999,6 +1056,8 @@ local function CreateDelvingIcon()
             dayInfo.short,
             dailyCount,
             DH.settings.dailyGoal or 10,
+            deeperCount,
+            DH.settings.deeperGoal or 15,
             weeklyCount,
             DH.settings.weeklyGoal or 15,
             weekly45Count,
@@ -1581,7 +1640,7 @@ local function CreateMainWindow()
             "* Weekly Reset: Thursday 03:00 AM Server Time (%s Local) | In: %s\n" ..
             "* Current Server Time: %02d:%02d %s  |  Your Local Time: %02d:%02d\n" ..
             "* Daily 10/10 limit is tracked independently per character.\n" ..
-            "* Weekly 10/10 Delvings wrapper quest resets every Thursday morning.",
+            "* Weekly wrappers (10/10, On a Mission / Delve Deeper 15/15, Continuing 45/45) reset Thursday only if completed. Incomplete progress carries over.",
             FormatDuration(GetSecondsUntilReset(timeTable, 3)),
             localReset, durThu,
             timeTable.Hour, timeTable.Minute, tz, localT.Hour, localT.Minute
@@ -1795,12 +1854,13 @@ local function CreateMainWindow()
     local row1Y = 26;
     local row2Y = 46;
     local row3Y = 66;
+    local row4Y = 86;
 
     -- Color Guide Button (Left side of sub-bar)
     mainWindow.btnColorLegend = Turbine.UI.Lotro.Button();
     mainWindow.btnColorLegend:SetParent(mainWindow.panelMissions);
     mainWindow.btnColorLegend:SetPosition(0, row1Y);
-    mainWindow.btnColorLegend:SetSize(95, 58);
+    mainWindow.btnColorLegend:SetSize(95, 78);
     mainWindow.btnColorLegend:SetFont(Turbine.UI.Lotro.Font.TrajanPro14);
     mainWindow.btnColorLegend:SetText("Color Guide");
     mainWindow.btnColorLegend.Click = function()
@@ -1833,6 +1893,15 @@ local function CreateMainWindow()
     mainWindow.lblProgressWeekly45:SetForeColor(Colors.BrightGold);
     mainWindow.lblProgressWeekly45:SetTextAlignment(Turbine.UI.ContentAlignment.MiddleRight);
     mainWindow.lblProgressWeekly45:SetText("On A Continuing Mission (Weekly): 0/45");
+
+    mainWindow.lblProgressDeeper = Turbine.UI.Label();
+    mainWindow.lblProgressDeeper:SetParent(mainWindow.panelMissions);
+    mainWindow.lblProgressDeeper:SetPosition(98, row4Y);
+    mainWindow.lblProgressDeeper:SetSize(378, 18);
+    mainWindow.lblProgressDeeper:SetFont(Turbine.UI.Lotro.Font.TrajanProBold14);
+    mainWindow.lblProgressDeeper:SetForeColor(Colors.BrightGold);
+    mainWindow.lblProgressDeeper:SetTextAlignment(Turbine.UI.ContentAlignment.MiddleRight);
+    mainWindow.lblProgressDeeper:SetText("Delve Deeper (Weekly): 13/15");
 
     local function CreateMiniStepperButton(parent, x, y, w, h, text)
         local btn = Turbine.UI.Control();
@@ -1966,11 +2035,37 @@ local function CreateMainWindow()
         end
     end
 
+    -- Weekly Delve Deeper Steppers (0/15)
+    mainWindow.btnDeeperMinus = CreateMiniStepperButton(mainWindow.panelMissions, 480, row4Y, 20, 18, "-");
+    mainWindow.btnDeeperMinus.Action = function()
+        local cur = CountCompletedDeeper();
+        if cur > 0 then
+            DH.settings.countDeeper = cur - 1;
+            DH.settings.manualOffsetDeeper = DH.settings.countDeeper;
+            SaveSettings();
+            RefreshMainWindow();
+            RefreshIconBadge();
+        end
+    end
+
+    mainWindow.btnDeeperPlus = CreateMiniStepperButton(mainWindow.panelMissions, 504, row4Y, 20, 18, "+");
+    mainWindow.btnDeeperPlus.Action = function()
+        local cur = CountCompletedDeeper();
+        local maxGoal = DH.settings.deeperGoal or 15;
+        if cur < maxGoal then
+            DH.settings.countDeeper = cur + 1;
+            DH.settings.manualOffsetDeeper = DH.settings.countDeeper;
+            SaveSettings();
+            RefreshMainWindow();
+            RefreshIconBadge();
+        end
+    end
+
     -- Reset Button (Right of both stepper rows)
     local btnReset = Turbine.UI.Lotro.Button();
     btnReset:SetParent(mainWindow.panelMissions);
     btnReset:SetPosition(529, row1Y);
-    btnReset:SetSize(95, 58);
+    btnReset:SetSize(95, 78);
     btnReset:SetFont(Turbine.UI.Lotro.Font.TrajanPro14);
     btnReset:SetText("Reset Count");
     btnReset.Click = function()
@@ -1980,7 +2075,7 @@ local function CreateMainWindow()
     -- ------------------------------------------------------------------------
     -- Collapsible Travel Tray (Option 3: Fast Travel & Return Maps)
     -- ------------------------------------------------------------------------
-    local trayToggleY = 88;
+    local trayToggleY = 108;
     local trayToggleH = 24;
     local trayW = mainWindow.panelMissions:GetWidth() - 14;
 
@@ -2438,9 +2533,11 @@ RefreshMainWindow = function()
         local completedDaily = CountCompletedDaily();
         local completedWeekly = CountCompletedWeekly();
         local completedWeekly45 = CountCompletedWeekly45();
+        local completedDeeper = CountCompletedDeeper();
         local dailyGoal = DH.settings.dailyGoal or 10;
         local weeklyGoal = DH.settings.weeklyGoal or 15;
         local weekly45Goal = DH.settings.weekly45Goal or 45;
+        local deeperGoal = DH.settings.deeperGoal or 15;
 
         mainWindow.lblProgress:SetText(string.format("High tier delvings (tier 6 and higher): %d/%d", completedDaily, dailyGoal));
         mainWindow.lblProgress:SetForeColor(completedDaily >= dailyGoal and Colors.BrightGreen or Colors.BrightGold);
@@ -2453,6 +2550,11 @@ RefreshMainWindow = function()
         if mainWindow.lblProgressWeekly45 then
             mainWindow.lblProgressWeekly45:SetText(string.format("On A Continuing Mission (Weekly): %d/%d", completedWeekly45, weekly45Goal));
             mainWindow.lblProgressWeekly45:SetForeColor(completedWeekly45 >= weekly45Goal and Colors.BrightGreen or Colors.BrightGold);
+        end
+
+        if mainWindow.lblProgressDeeper then
+            mainWindow.lblProgressDeeper:SetText(string.format("Delve Deeper (Weekly): %d/%d", completedDeeper, deeperGoal));
+            mainWindow.lblProgressDeeper:SetForeColor(completedDeeper >= deeperGoal and Colors.BrightGreen or Colors.BrightGold);
         end
 
         mainWindow.listBox:ClearItems();
@@ -2923,7 +3025,7 @@ RefreshMainWindow = function()
         lblWkText:SetForeColor(Colors.White);
         lblWkText:SetText(
             "* Delve Into the Darkness (Weekly): Complete 10 Delvings at Tier 7+ -> +500 Delving Writs.\n" ..
-            "* Delve Deeply (Weekly): Complete 15 Delvings at Tier 10+ -> +1000 Delving Writs & Gold Tracery.\n" ..
+            "* Delve Deeper (Weekly): same 15 missions as On a Mission, any tier.\n" ..
             "Pick up weekly wrapper quests from the Delving Mission Quartermaster before running!"
         );
     end
@@ -2987,9 +3089,12 @@ local function InitChatListener()
             end
         end
 
-        -- 1b. Check for 15 Missions Weekly Goal (15/15) ("On a Mission (Weekly)")
+        -- 1b. On a Mission (Weekly) is the same 15 missions as Delve Deeper (Weekly), any tier.
+        -- Chat has no "Delve Deeper" / "Delve Deeply" quest line; those phrases count as On a Mission.
+        local isDeeperAlias = string.find(lowerText, "delve deeper", 1, true) or string.find(lowerText, "delve deeply", 1, true);
+        local isContinuingMsg = string.find(lowerText, "continuing", 1, true);
         local progressDone15 = nil;
-        if string.find(lowerText, "15", 1, true) and (string.find(lowerText, "mission", 1, true) or string.find(lowerText, "missions", 1, true)) then
+        if not isContinuingMsg and (isDeeperAlias or (string.find(lowerText, "15", 1, true) and (string.find(lowerText, "mission", 1, true) or string.find(lowerText, "missions", 1, true)))) then
             if string.find(lowerText, "15/15", 1, true) or string.find(lowerText, "15 / 15", 1, true) then
                 progressDone15 = 15;
             else
@@ -2999,24 +3104,24 @@ local function InitChatListener()
                 end
             end
         end
-        if not progressDone15 and string.find(lowerText, "on a mission", 1, true) and (string.find(lowerText, "completed", 1, true) or string.find(lowerText, "finished", 1, true)) then
+        if not progressDone15 and not isContinuingMsg and (isDeeperAlias or string.find(lowerText, "on a mission", 1, true)) and (string.find(lowerText, "completed", 1, true) or string.find(lowerText, "finished", 1, true)) then
             progressDone15 = 15;
         end
 
         if progressDone15 then
             local goal15 = DH.settings.weeklyGoal or 15;
             local currentTotal15 = CountCompletedWeekly();
-            if currentTotal15 ~= progressDone15 then
-                DH.settings.countWeekly = progressDone15;
-                DH.settings.manualOffsetWeekly = progressDone15;
+            local currentDeeper = CountCompletedDeeper();
+            if currentTotal15 ~= progressDone15 or currentDeeper ~= progressDone15 then
+                SetMission15Count(progressDone15);
                 SaveSettings();
                 RefreshMainWindow();
                 RefreshIconBadge();
                 if DH.settings.announceChat then
                     if progressDone15 >= goal15 then
-                        Turbine.Shell.WriteLine(string.format("<rgb=#55FF55>[DelvingHelper] Weekly 15 Missions Goal reached (%d/%d)!</rgb>", goal15, goal15));
+                        Turbine.Shell.WriteLine(string.format("<rgb=#55FF55>[DelvingHelper] On a Mission / Delve Deeper reached (%d/%d)!</rgb>", goal15, goal15));
                     else
-                        Turbine.Shell.WriteLine(string.format("<rgb=#55FF55>[DelvingHelper] 15 Missions quest progress tracked: %d/%d missions.</rgb>", progressDone15, goal15));
+                        Turbine.Shell.WriteLine(string.format("<rgb=#55FF55>[DelvingHelper] On a Mission / Delve Deeper tracked: %d/%d missions.</rgb>", progressDone15, goal15));
                     end
                 end
             end
@@ -3281,11 +3386,10 @@ local function InitCommands()
             local cTarget = tonumber(cStr);
             if dTarget and wTarget and cTarget then
                 DH.settings.countDaily = dTarget;
-                DH.settings.countWeekly = wTarget;
                 DH.settings.countWeekly45 = cTarget;
                 DH.settings.manualOffsetDaily = dTarget;
-                DH.settings.manualOffsetWeekly = wTarget;
                 DH.settings.manualOffsetWeekly45 = cTarget;
+                SetMission15Count(wTarget);
                 SaveSettings();
                 RefreshMainWindow();
                 RefreshIconBadge();
@@ -3299,14 +3403,24 @@ local function InitCommands()
             local wTarget = tonumber(wStr);
             if dTarget and wTarget then
                 DH.settings.countDaily = dTarget;
-                DH.settings.countWeekly = wTarget;
                 DH.settings.manualOffsetDaily = dTarget;
-                DH.settings.manualOffsetWeekly = wTarget;
+                SetMission15Count(wTarget);
                 SaveSettings();
                 RefreshMainWindow();
                 RefreshIconBadge();
                 Turbine.Shell.WriteLine(string.format("<rgb=#55FF55>[DelvingHelper] Counters set: Daily %d/%d, Weekly %d/%d.</rgb>", 
                     dTarget, DH.settings.dailyGoal, wTarget, DH.settings.weeklyGoal));
+            end
+        elseif args:match("^countdeeper%s+(%d+)$") or args:match("^setdeeper%s+(%d+)$") then
+            local rawNum = args:match("^countdeeper%s+(%d+)$") or args:match("^setdeeper%s+(%d+)$");
+            local target = tonumber(rawNum);
+            if target then
+                DH.settings.countDeeper = target;
+                DH.settings.manualOffsetDeeper = target;
+                SaveSettings();
+                RefreshMainWindow();
+                RefreshIconBadge();
+                Turbine.Shell.WriteLine(string.format("<rgb=#55FF55>[DelvingHelper] Delve Deeper counter manually set to %d/15.</rgb>", target));
             end
         elseif args:match("^count45%s+(%d+)$") or args:match("^set45%s+(%d+)$") then
             local rawNum = args:match("^count45%s+(%d+)$") or args:match("^set45%s+(%d+)$");
@@ -3323,12 +3437,11 @@ local function InitCommands()
             local rawNum = args:match("^count15%s+(%d+)$") or args:match("^set15%s+(%d+)$") or args:match("^countweekly%s+(%d+)$") or args:match("^setweekly%s+(%d+)$");
             local target = tonumber(rawNum);
             if target then
-                DH.settings.countWeekly = target;
-                DH.settings.manualOffsetWeekly = target;
+                SetMission15Count(target);
                 SaveSettings();
                 RefreshMainWindow();
                 RefreshIconBadge();
-                Turbine.Shell.WriteLine(string.format("<rgb=#55FF55>[DelvingHelper] Weekly 15 counter manually set to %d missions.</rgb>", target));
+                Turbine.Shell.WriteLine(string.format("<rgb=#55FF55>[DelvingHelper] On a Mission / Delve Deeper set to %d/15.</rgb>", target));
             end
         elseif args:match("^count%s+(%d+)$") or args:match("^set%s+(%d+)$") then
             local rawNum = args:match("^count%s+(%d+)$") or args:match("^set%s+(%d+)$");
@@ -3389,29 +3502,45 @@ local function InitCommands()
             local curDaily = CountCompletedDaily();
             local curWeekly = CountCompletedWeekly();
             local curWeekly45 = CountCompletedWeekly45();
+            local curDeeper = CountCompletedDeeper();
             local dailyGoal = DH.settings.dailyGoal or 10;
             local weeklyGoal = DH.settings.weeklyGoal or 15;
             local weekly45Goal = DH.settings.weekly45Goal or 45;
+            local deeperGoal = DH.settings.deeperGoal or 15;
             local dailyDone = (curDaily >= dailyGoal);
             local weeklyDone = (curWeekly >= weeklyGoal);
             local weekly45Done = (curWeekly45 >= weekly45Goal);
+            local deeperDone = (curDeeper >= deeperGoal);
 
             DH.settings.completedMissions = {};
             if dailyDone then
+                DH.settings.countDaily = 0;
                 DH.settings.manualOffsetDaily = 0;
                 DH.settings.weekly10Done = false;
             else
+                DH.settings.countDaily = curDaily;
                 DH.settings.manualOffsetDaily = curDaily;
             end
             if weeklyDone then
+                DH.settings.countWeekly = 0;
                 DH.settings.manualOffsetWeekly = 0;
             else
+                DH.settings.countWeekly = curWeekly;
                 DH.settings.manualOffsetWeekly = curWeekly;
             end
             if weekly45Done then
+                DH.settings.countWeekly45 = 0;
                 DH.settings.manualOffsetWeekly45 = 0;
             else
+                DH.settings.countWeekly45 = curWeekly45;
                 DH.settings.manualOffsetWeekly45 = curWeekly45;
+            end
+            if deeperDone then
+                DH.settings.countDeeper = 0;
+                DH.settings.manualOffsetDeeper = 0;
+            else
+                DH.settings.countDeeper = curDeeper;
+                DH.settings.manualOffsetDeeper = curDeeper;
             end
             local timeTable = GetCurrentTimeTable();
             DH.settings.weekKey = D.GetLotroWeekKey(timeTable);
