@@ -4,10 +4,18 @@
 
 ---
 
-## What's New in v1.5.30
+## What's New in v1.5.34
 
+* **Delve Deeper (Weekly):**
+  * Added a 15-mission weekly counter for the same missions as On a Mission, at any tier.
+  * The + and − buttons for On a Mission and Delve Deeper change each counter on its own.
+  * Chat progress for On a Mission, Delve Deeper, or Delve Deeply still updates both counters together.
 * **Thursday Cardolan missions:**
   * Added *"Down on the Farm"*, *"The Ruins of Amon Firn"* (Andrath), and *"The Accursed Flame"* (Herne) to Thursday rotation lists and Burglar speedrun recommendations.
+* **Herne travel:**
+  * The travel list keeps one *Hithriel (Herne)* shortcut at `50.1S, 44.7W`. The Herne quartermaster entry is removed.
+* **Siege-breaking:**
+  * The objective is the same every day: infiltrate the siege camp and burn the siege engines.
 
 ---
 
@@ -28,7 +36,7 @@
 
 ## 📦 Installation
 
-1. Download the latest release from the [Releases](https://github.com/KroftLA/DelvingHelper/releases) page (`DelvingHelper_v1.5.30.zip`).
+1. Download the latest release from the [Releases](https://github.com/KroftLA/DelvingHelper/releases) page (`DelvingHelper_v1.5.34.zip`).
 2. Extract the archive into your LOTRO plugins folder:
    ```text
    Documents\The Lord of the Rings Online\Plugins\
