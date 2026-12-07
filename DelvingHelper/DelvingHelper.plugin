@@ -3,8 +3,8 @@
     <Information>
         <Name>DelvingHelper</Name>
         <Author>Kroft</Author>
-        <Version>1.5.34</Version>
-        <Description>Delving Daily Rotation Tracker: displays today's active Delving missions, speedrun recommendations, NPC coordinates, Delving Malice variant, daily reset timer, Collapsible Fast Travel Tray, and Escape-to-Close support.</Description>
+        <Version>1.5.46</Version>
+        <Description>Delving Daily Rotation Tracker: displays today's active Delving missions, speedrun recommendations, NPC coordinates, return maps on each mission, Delving Malice variant, daily reset timer, and Escape-to-Close support. If a character does not have the port to a location, the slot stays empty until that character acquires it, and the icon then appears on its own.</Description>
         <Image>DelvingHelper/icon.tga</Image>
     </Information>
     <Package>DelvingHelper.Main</Package>

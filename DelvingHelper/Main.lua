@@ -5,7 +5,7 @@ import "Turbine.UI.Lotro";
 import "DelvingHelper.Data";
 
 -- ============================================================================
--- DelvingHelper v1.5.34
+-- DelvingHelper v1.5.46
 -- Dedicated Delving Writs Farm, Mission Pools & Burglar Speedrun Tracker
 -- Developed by Kroft
 -- Strict 7-bit ASCII text only to avoid '??' glyph rendering issues in LOTRO.
@@ -15,7 +15,7 @@ DelvingHelper = DelvingHelper or {};
 local DH = DelvingHelper;
 local D = DelvingHelper.Data;
 
-local PLUGIN_VERSION = "1.5.34";
+local PLUGIN_VERSION = "1.5.46";
 
 -- ----------------------------------------------------------------------------
 -- Safe Callback Registration
@@ -194,7 +194,7 @@ end
 local defaultSettings = {
     winX = 180,
     winY = 100,
-    winW = 660,
+    winW = 756,
     winH = 700,
     winVisible = false,
 
@@ -237,8 +237,6 @@ local defaultSettings = {
     manualOffsetWeekly = 0,
     manualOffsetWeekly45 = 0,
     manualOffsetDeeper = 13,
-    showTravelTray = true,   -- Collapsible Fast Travel & Return Maps tray (Option 3)
-    customTravelSlots = {},  -- [slotId] = { type = shortcutType, data = shortcutData }
 };
 
 DH.settings = {};
@@ -294,15 +292,11 @@ local function LoadSettings()
         end
     end
 
-    DH.settings.winW = 660;
+    DH.settings.winW = 756;
     DH.settings.winH = 700;
 
     if type(DH.settings.favorites) ~= "table" then
         DH.settings.favorites = {};
-    end
-
-    if type(DH.settings.customTravelSlots) ~= "table" then
-        DH.settings.customTravelSlots = {};
     end
 
     if type(DH.settings.completedMissions) ~= "table" then
@@ -1663,14 +1657,14 @@ local function CreateMainWindow()
 
     mainWindow.dayButtons = {};
     local dayConfigs = {
-        { id = -1, name = "All Days",  short = "All", x = 18,  w = 71 },
-        { id = 1,  name = "Monday",    short = "Mon", x = 95,  w = 73 },
-        { id = 2,  name = "Tuesday",   short = "Tue", x = 174, w = 73 },
-        { id = 3,  name = "Wednesday", short = "Wed", x = 253, w = 73 },
-        { id = 4,  name = "Thursday",  short = "Thu", x = 332, w = 73 },
-        { id = 5,  name = "Friday",    short = "Fri", x = 411, w = 73 },
-        { id = 6,  name = "Saturday",  short = "Sat", x = 490, w = 73 },
-        { id = 7,  name = "Sunday",    short = "Sun", x = 569, w = 73 },
+        { id = -1, name = "All Days",  short = "All", x = 18,  w = 83 },
+        { id = 1,  name = "Monday",    short = "Mon", x = 107, w = 85 },
+        { id = 2,  name = "Tuesday",   short = "Tue", x = 198, w = 85 },
+        { id = 3,  name = "Wednesday", short = "Wed", x = 289, w = 85 },
+        { id = 4,  name = "Thursday",  short = "Thu", x = 380, w = 85 },
+        { id = 5,  name = "Friday",    short = "Fri", x = 471, w = 85 },
+        { id = 6,  name = "Saturday",  short = "Sat", x = 562, w = 85 },
+        { id = 7,  name = "Sunday",    short = "Sun", x = 653, w = 85 },
     };
 
     for _, cfg in ipairs(dayConfigs) do
@@ -1756,7 +1750,7 @@ local function CreateMainWindow()
 
     -- View Mode Tabs: [Writ Missions] | [Malice Guide] | [Writ Yields Guide]
     local tabY = 110;
-    local tabW = 204;
+    local tabW = 236;
 
     mainWindow.btnTabMissions = Turbine.UI.Lotro.Button();
     mainWindow.btnTabMissions:SetParent(mainWindow);
@@ -1767,14 +1761,14 @@ local function CreateMainWindow()
 
     mainWindow.btnTabMalice = Turbine.UI.Lotro.Button();
     mainWindow.btnTabMalice:SetParent(mainWindow);
-    mainWindow.btnTabMalice:SetPosition(228, tabY);
+    mainWindow.btnTabMalice:SetPosition(260, tabY);
     mainWindow.btnTabMalice:SetSize(tabW, 28);
     mainWindow.btnTabMalice:SetFont(Turbine.UI.Lotro.Font.TrajanPro14);
     mainWindow.btnTabMalice:SetText("Malice Guide");
 
     mainWindow.btnTabWrits = Turbine.UI.Lotro.Button();
     mainWindow.btnTabWrits:SetParent(mainWindow);
-    mainWindow.btnTabWrits:SetPosition(438, tabY);
+    mainWindow.btnTabWrits:SetPosition(502, tabY);
     mainWindow.btnTabWrits:SetSize(tabW, 28);
     mainWindow.btnTabWrits:SetFont(Turbine.UI.Lotro.Font.TrajanPro14);
     mainWindow.btnTabWrits:SetText("Writ Yields Guide");
@@ -1805,12 +1799,13 @@ local function CreateMainWindow()
 
     -- Hub Filter Buttons Row (Across All Delving Hubs & Favorites)
     local hubNames = {
-        { id = "all",          label = "All Hubs",          width = 80 },
-        { id = "bloody_eagle", label = "The Bloody Eagle",  width = 128 },
-        { id = "cardolan",     label = "Cardolan",          width = 86 },
-        { id = "urmakh",       label = "Umbar",             width = 78 },
-        { id = "warroom",      label = "War Room",          width = 94 },
-        { id = "favorites",    label = "   Favorites",      width = 128, hasStar = true },
+        { id = "all",          label = "All Hubs",              width = 78 },
+        { id = "bloody_eagle", label = "The Bloody Eagle",      width = 128 },
+        { id = "cardolan",     label = "Cardolan",              width = 76 },
+        { id = "urmakh",       label = "Umbar",                 width = 60 },
+        { id = "ambarul",      label = "The Valley of Ikorban", width = 176 },
+        { id = "warroom",      label = "War Room",              width = 82 },
+        { id = "favorites",    label = "   Favorites",          width = 120, hasStar = true },
     };
     mainWindow.hubButtons = {};
     local curX = 0;
@@ -1870,7 +1865,7 @@ local function CreateMainWindow()
     mainWindow.lblProgress = Turbine.UI.Label();
     mainWindow.lblProgress:SetParent(mainWindow.panelMissions);
     mainWindow.lblProgress:SetPosition(98, row1Y);
-    mainWindow.lblProgress:SetSize(378, 18);
+    mainWindow.lblProgress:SetSize(474, 18);
     mainWindow.lblProgress:SetFont(Turbine.UI.Lotro.Font.TrajanProBold14);
     mainWindow.lblProgress:SetForeColor(Colors.BrightGold);
     mainWindow.lblProgress:SetTextAlignment(Turbine.UI.ContentAlignment.MiddleRight);
@@ -1879,7 +1874,7 @@ local function CreateMainWindow()
     mainWindow.lblProgressWeekly = Turbine.UI.Label();
     mainWindow.lblProgressWeekly:SetParent(mainWindow.panelMissions);
     mainWindow.lblProgressWeekly:SetPosition(98, row2Y);
-    mainWindow.lblProgressWeekly:SetSize(378, 18);
+    mainWindow.lblProgressWeekly:SetSize(474, 18);
     mainWindow.lblProgressWeekly:SetFont(Turbine.UI.Lotro.Font.TrajanProBold14);
     mainWindow.lblProgressWeekly:SetForeColor(Colors.BrightGold);
     mainWindow.lblProgressWeekly:SetTextAlignment(Turbine.UI.ContentAlignment.MiddleRight);
@@ -1888,7 +1883,7 @@ local function CreateMainWindow()
     mainWindow.lblProgressWeekly45 = Turbine.UI.Label();
     mainWindow.lblProgressWeekly45:SetParent(mainWindow.panelMissions);
     mainWindow.lblProgressWeekly45:SetPosition(98, row3Y);
-    mainWindow.lblProgressWeekly45:SetSize(378, 18);
+    mainWindow.lblProgressWeekly45:SetSize(474, 18);
     mainWindow.lblProgressWeekly45:SetFont(Turbine.UI.Lotro.Font.TrajanProBold14);
     mainWindow.lblProgressWeekly45:SetForeColor(Colors.BrightGold);
     mainWindow.lblProgressWeekly45:SetTextAlignment(Turbine.UI.ContentAlignment.MiddleRight);
@@ -1897,7 +1892,7 @@ local function CreateMainWindow()
     mainWindow.lblProgressDeeper = Turbine.UI.Label();
     mainWindow.lblProgressDeeper:SetParent(mainWindow.panelMissions);
     mainWindow.lblProgressDeeper:SetPosition(98, row4Y);
-    mainWindow.lblProgressDeeper:SetSize(378, 18);
+    mainWindow.lblProgressDeeper:SetSize(474, 18);
     mainWindow.lblProgressDeeper:SetFont(Turbine.UI.Lotro.Font.TrajanProBold14);
     mainWindow.lblProgressDeeper:SetForeColor(Colors.BrightGold);
     mainWindow.lblProgressDeeper:SetTextAlignment(Turbine.UI.ContentAlignment.MiddleRight);
@@ -1958,7 +1953,7 @@ local function CreateMainWindow()
     end
 
     -- Daily Steppers (Delvings: 0/10)
-    mainWindow.btnDailyMinus = CreateMiniStepperButton(mainWindow.panelMissions, 480, row1Y, 20, 18, "-");
+    mainWindow.btnDailyMinus = CreateMiniStepperButton(mainWindow.panelMissions, 576, row1Y, 20, 18, "-");
     mainWindow.btnDailyMinus.Action = function()
         local cur = CountCompletedDaily();
         if cur > 0 then
@@ -1970,7 +1965,7 @@ local function CreateMainWindow()
         end
     end
 
-    mainWindow.btnDailyPlus = CreateMiniStepperButton(mainWindow.panelMissions, 504, row1Y, 20, 18, "+");
+    mainWindow.btnDailyPlus = CreateMiniStepperButton(mainWindow.panelMissions, 600, row1Y, 20, 18, "+");
     mainWindow.btnDailyPlus.Action = function()
         local cur = CountCompletedDaily();
         local maxGoal = DH.settings.dailyGoal or 10;
@@ -1984,7 +1979,7 @@ local function CreateMainWindow()
     end
 
     -- Weekly Steppers (On a Mission: 0/15)
-    mainWindow.btnWeeklyMinus = CreateMiniStepperButton(mainWindow.panelMissions, 480, row2Y, 20, 18, "-");
+    mainWindow.btnWeeklyMinus = CreateMiniStepperButton(mainWindow.panelMissions, 576, row2Y, 20, 18, "-");
     mainWindow.btnWeeklyMinus.Action = function()
         local cur = CountCompletedWeekly();
         if cur > 0 then
@@ -1996,7 +1991,7 @@ local function CreateMainWindow()
         end
     end
 
-    mainWindow.btnWeeklyPlus = CreateMiniStepperButton(mainWindow.panelMissions, 504, row2Y, 20, 18, "+");
+    mainWindow.btnWeeklyPlus = CreateMiniStepperButton(mainWindow.panelMissions, 600, row2Y, 20, 18, "+");
     mainWindow.btnWeeklyPlus.Action = function()
         local cur = CountCompletedWeekly();
         local maxGoal = DH.settings.weeklyGoal or 15;
@@ -2010,7 +2005,7 @@ local function CreateMainWindow()
     end
 
     -- Weekly 45 Steppers (On a Continuing Mission: 0/45)
-    mainWindow.btnWeekly45Minus = CreateMiniStepperButton(mainWindow.panelMissions, 480, row3Y, 20, 18, "-");
+    mainWindow.btnWeekly45Minus = CreateMiniStepperButton(mainWindow.panelMissions, 576, row3Y, 20, 18, "-");
     mainWindow.btnWeekly45Minus.Action = function()
         local cur = CountCompletedWeekly45();
         if cur > 0 then
@@ -2022,7 +2017,7 @@ local function CreateMainWindow()
         end
     end
 
-    mainWindow.btnWeekly45Plus = CreateMiniStepperButton(mainWindow.panelMissions, 504, row3Y, 20, 18, "+");
+    mainWindow.btnWeekly45Plus = CreateMiniStepperButton(mainWindow.panelMissions, 600, row3Y, 20, 18, "+");
     mainWindow.btnWeekly45Plus.Action = function()
         local cur = CountCompletedWeekly45();
         local maxGoal = DH.settings.weekly45Goal or 45;
@@ -2036,7 +2031,7 @@ local function CreateMainWindow()
     end
 
     -- Weekly Delve Deeper Steppers (0/15)
-    mainWindow.btnDeeperMinus = CreateMiniStepperButton(mainWindow.panelMissions, 480, row4Y, 20, 18, "-");
+    mainWindow.btnDeeperMinus = CreateMiniStepperButton(mainWindow.panelMissions, 576, row4Y, 20, 18, "-");
     mainWindow.btnDeeperMinus.Action = function()
         local cur = CountCompletedDeeper();
         if cur > 0 then
@@ -2048,7 +2043,7 @@ local function CreateMainWindow()
         end
     end
 
-    mainWindow.btnDeeperPlus = CreateMiniStepperButton(mainWindow.panelMissions, 504, row4Y, 20, 18, "+");
+    mainWindow.btnDeeperPlus = CreateMiniStepperButton(mainWindow.panelMissions, 600, row4Y, 20, 18, "+");
     mainWindow.btnDeeperPlus.Action = function()
         local cur = CountCompletedDeeper();
         local maxGoal = DH.settings.deeperGoal or 15;
@@ -2064,7 +2059,7 @@ local function CreateMainWindow()
     -- Reset Button (Right of both stepper rows)
     local btnReset = Turbine.UI.Lotro.Button();
     btnReset:SetParent(mainWindow.panelMissions);
-    btnReset:SetPosition(529, row1Y);
+    btnReset:SetPosition(625, row1Y);
     btnReset:SetSize(95, 78);
     btnReset:SetFont(Turbine.UI.Lotro.Font.TrajanPro14);
     btnReset:SetText("Reset Count");
@@ -2073,224 +2068,13 @@ local function CreateMainWindow()
     end
 
     -- ------------------------------------------------------------------------
-    -- Collapsible Travel Tray (Option 3: Fast Travel & Return Maps)
-    -- ------------------------------------------------------------------------
-    local trayToggleY = 108;
-    local trayToggleH = 24;
-    local trayW = mainWindow.panelMissions:GetWidth() - 14;
-
-    -- Variant 2: Standard LOTRO Button (Left side, 210px width matching UI style)
-    mainWindow.btnTravelToggle = Turbine.UI.Lotro.Button();
-    mainWindow.btnTravelToggle:SetParent(mainWindow.panelMissions);
-    mainWindow.btnTravelToggle:SetPosition(0, trayToggleY);
-    mainWindow.btnTravelToggle:SetSize(210, trayToggleH);
-    mainWindow.btnTravelToggle:SetFont(Turbine.UI.Lotro.Font.TrajanPro14);
-
-    -- Center Hint Label (Subtle text explaining click action)
-    mainWindow.lblTravelHint = Turbine.UI.Label();
-    mainWindow.lblTravelHint:SetParent(mainWindow.panelMissions);
-    mainWindow.lblTravelHint:SetPosition(216, trayToggleY + 3);
-    mainWindow.lblTravelHint:SetSize(trayW - 216 - 104, 20);
-    mainWindow.lblTravelHint:SetFont(Turbine.UI.Lotro.Font.Verdana12);
-    mainWindow.lblTravelHint:SetForeColor(Turbine.UI.Color(0.65, 0.60, 0.50));
-    mainWindow.lblTravelHint:SetTextAlignment(Turbine.UI.ContentAlignment.MiddleLeft);
-    mainWindow.lblTravelHint:SetText("(Click to toggle ports & maps)");
-    mainWindow.lblTravelHint:SetMouseVisible(false);
-
-    -- Reset Slots Button (Right side, 100px width)
-    mainWindow.btnResetTravel = Turbine.UI.Lotro.Button();
-    mainWindow.btnResetTravel:SetParent(mainWindow.panelMissions);
-    mainWindow.btnResetTravel:SetPosition(trayW - 100, trayToggleY);
-    mainWindow.btnResetTravel:SetSize(100, trayToggleH);
-    mainWindow.btnResetTravel:SetFont(Turbine.UI.Lotro.Font.TrajanPro14);
-    mainWindow.btnResetTravel:SetText("Reset Slots");
-
-    -- Travel Tray Panel (Contains 6 Quickslots)
-    local trayContentY = trayToggleY + trayToggleH + 4;
-    local trayContentH = 68;
-
-    mainWindow.travelTray = Turbine.UI.Control();
-    mainWindow.travelTray:SetParent(mainWindow.panelMissions);
-    mainWindow.travelTray:SetPosition(0, trayContentY);
-    mainWindow.travelTray:SetSize(trayW, trayContentH);
-    mainWindow.travelTray:SetBackColor(Turbine.UI.Color(0.88, 0.08, 0.09, 0.10));
-    ApplySmoothedBorder(mainWindow.travelTray, Turbine.UI.Color(0.35, 0.38, 0.32, 0.22), 2);
-
-    -- Baruk-style Quickslot Creator (Equendil Architecture)
-    -- Overrides VisibleChanged so empty quickslots never get hidden by LOTRO engine,
-    -- enabling flawless drag & drop of any skills, map items, or milestones!
-    local function CreateBarukQuickslot(parent, x, y, sz)
-        local qs = Turbine.UI.Lotro.Quickslot();
-        qs:SetParent(parent);
-        qs:SetPosition(x, y);
-        qs:SetSize(sz, sz);
-        qs:SetZOrder(10);
-        qs:SetAllowDrop(true);
-
-        qs.pressed = false;
-        qs.dragging = false;
-
-        qs.MouseDown = function(sender, args)
-            if args.Button == Turbine.UI.MouseButton.Left then
-                qs.pressed = true;
-            end
-        end
-
-        qs.MouseLeave = function(sender, args)
-            if qs.pressed then
-                qs.dragging = true;
-            end
-        end
-
-        qs.MouseUp = function(sender, args)
-            if args.Button == Turbine.UI.MouseButton.Left then
-                if qs.dragging then
-                    pcall(function() qs:SetShortcut(nil); end);
-                end
-            end
-            qs.pressed = false;
-            qs.dragging = false;
-        end
-
-        -- Keep Quickslot visible even when blank/undefined
-        local function KeepVisible()
-            qs.VisibleChanged = nil;
-            qs:SetVisible(true);
-            qs.VisibleChanged = KeepVisible;
-        end
-        qs.VisibleChanged = KeepVisible;
-        KeepVisible();
-
-        return qs;
-    end
-
-    local function SafeSetShortcut(qs, stype, sdata)
-        if not qs or not stype or not sdata then return end
-        pcall(function()
-            local sc = Turbine.UI.Lotro.Shortcut(stype, sdata);
-            if sc then
-                qs:SetShortcut(sc);
-            end
-        end);
-    end
-
-    mainWindow.travelSlots = {};
-    local travelList = D.DefaultTravelSkills or {};
-    local numSlots = #travelList;
-    local slotColW = math.floor(trayW / math.max(1, numSlots));
-
-    local function ApplyTravelSlotShortcuts()
-        for idx, cfg in ipairs(travelList) do
-            local item = mainWindow.travelSlots[cfg.id];
-            if item and item.qs then
-                local saved = DH.settings.customTravelSlots and DH.settings.customTravelSlots[cfg.id];
-                if saved and saved.type and saved.data then
-                    SafeSetShortcut(item.qs, saved.type, saved.data);
-                elseif cfg.skillId then
-                    SafeSetShortcut(item.qs, Turbine.UI.Lotro.ShortcutType.Skill, cfg.skillId);
-                else
-                    pcall(function() item.qs:SetShortcut(nil); end);
-                end
-            end
-        end
-    end
-
-    for idx, cfg in ipairs(travelList) do
-        local colX = (idx - 1) * slotColW;
-        local qsX = colX + math.floor((slotColW - 36) / 2);
-
-        -- Slot Frame & Border (direct child of travelTray)
-        local slotFrame = Turbine.UI.Control();
-        slotFrame:SetParent(mainWindow.travelTray);
-        slotFrame:SetPosition(qsX - 1, 3);
-        slotFrame:SetSize(38, 38);
-        slotFrame:SetBackColor(Turbine.UI.Color(0.28, 0.25, 0.18));
-        slotFrame:SetZOrder(1);
-        slotFrame:SetMouseVisible(false);
-
-        local slotInner = Turbine.UI.Control();
-        slotInner:SetParent(slotFrame);
-        slotInner:SetPosition(1, 1);
-        slotInner:SetSize(36, 36);
-        slotInner:SetBackColor(Turbine.UI.Color(0.85, 0.05, 0.05, 0.06));
-        slotInner:SetMouseVisible(false);
-
-        local lblSlotPlus = Turbine.UI.Label();
-        lblSlotPlus:SetParent(slotInner);
-        lblSlotPlus:SetPosition(0, 0);
-        lblSlotPlus:SetSize(36, 36);
-        lblSlotPlus:SetFont(Turbine.UI.Lotro.Font.TrajanPro16);
-        lblSlotPlus:SetForeColor(Turbine.UI.Color(0.40, 0.36, 0.28));
-        lblSlotPlus:SetTextAlignment(Turbine.UI.ContentAlignment.MiddleCenter);
-        lblSlotPlus:SetText("+");
-        lblSlotPlus:SetMouseVisible(false);
-
-        -- Centered 36x36 Quickslot with Baruk architecture
-        local qs = CreateBarukQuickslot(mainWindow.travelTray, qsX, 4, 36);
-
-        -- Quickslot Drag & Drop Re-bind / Assignment
-        qs.ShortcutChanged = function(sender, args)
-            local sc = sender:GetShortcut();
-            if sc and sc:GetType() ~= Turbine.UI.Lotro.ShortcutType.Undefined then
-                DH.settings.customTravelSlots = DH.settings.customTravelSlots or {};
-                DH.settings.customTravelSlots[cfg.id] = {
-                    type = sc:GetType(),
-                    data = sc:GetData()
-                };
-                SaveSettings();
-                Turbine.Shell.WriteLine("<rgb=#00FF66>[DelvingHelper] Saved custom travel port for " .. cfg.name .. ": " .. tostring(sc:GetData()) .. "</rgb>");
-            else
-                if DH.settings.customTravelSlots then
-                    DH.settings.customTravelSlots[cfg.id] = nil;
-                    SaveSettings();
-                end
-                if cfg.skillId then
-                    SafeSetShortcut(sender, Turbine.UI.Lotro.ShortcutType.Skill, cfg.skillId);
-                end
-            end
-        end
-
-        local lblName = Turbine.UI.Label();
-        lblName:SetParent(mainWindow.travelTray);
-        lblName:SetPosition(colX, 42);
-        lblName:SetSize(slotColW, 12);
-        lblName:SetFont(Turbine.UI.Lotro.Font.Verdana12);
-        lblName:SetTextAlignment(Turbine.UI.ContentAlignment.MiddleCenter);
-        lblName:SetForeColor(Colors.BrightGold);
-        lblName:SetText(cfg.name);
-        lblName:SetMouseVisible(false);
-
-        local lblSub = Turbine.UI.Label();
-        lblSub:SetParent(mainWindow.travelTray);
-        lblSub:SetPosition(colX, 54);
-        lblSub:SetSize(slotColW, 11);
-        lblSub:SetFont(Turbine.UI.Lotro.Font.Verdana10);
-        lblSub:SetTextAlignment(Turbine.UI.ContentAlignment.MiddleCenter);
-        lblSub:SetForeColor(Turbine.UI.Color(0.60, 0.58, 0.52));
-        lblSub:SetText(cfg.subName);
-        lblSub:SetMouseVisible(false);
-
-        mainWindow.travelSlots[cfg.id] = {
-            qs = qs,
-            cfg = cfg
-        };
-    end
-
-    ApplyTravelSlotShortcuts();
-
-    mainWindow.btnResetTravel.Click = function()
-        DH.settings.customTravelSlots = {};
-        SaveSettings();
-        ApplyTravelSlotShortcuts();
-        Turbine.Shell.WriteLine("<rgb=#00FF66>[DelvingHelper] Fast Travel slots reset to default Return skills.</rgb>");
-    end
-
-    -- ------------------------------------------------------------------------
     -- Search & Smart Filters Bar
     -- ------------------------------------------------------------------------
+    local searchY = 108;
     local searchBarH = 26;
     mainWindow.searchBar = Turbine.UI.Control();
     mainWindow.searchBar:SetParent(mainWindow.panelMissions);
+    mainWindow.searchBar:SetPosition(0, searchY);
     mainWindow.searchBar:SetSize(mainWindow.panelMissions:GetWidth() - 14, searchBarH);
     mainWindow.searchBar:SetBackColor(Turbine.UI.Color(0.85, 0.08, 0.09, 0.11));
     ApplySmoothedBorder(mainWindow.searchBar, Turbine.UI.Color(0.35, 0.38, 0.32, 0.22), 1);
@@ -2377,35 +2161,8 @@ local function CreateMainWindow()
 
     UpdateFilterButtonStates();
 
-    local function UpdateTravelTrayLayout()
-        local baseListY = trayToggleY + trayToggleH + 4;
-        local searchY = baseListY;
-        if DH.settings.showTravelTray then
-            mainWindow.travelTray:SetVisible(true);
-            mainWindow.btnTravelToggle:SetText("[ - ] Travel & Return Maps");
-            searchY = baseListY + trayContentH + 4;
-        else
-            mainWindow.travelTray:SetVisible(false);
-            mainWindow.btnTravelToggle:SetText("[ + ] Travel & Return Maps");
-        end
-
-        mainWindow.searchBar:SetPosition(0, searchY);
-        local listY = searchY + searchBarH + 4;
-        local listH = mainWindow.panelMissions:GetHeight() - listY - 8;
-        mainWindow.listBox:SetPosition(0, listY);
-        mainWindow.listBox:SetSize(mainWindow.panelMissions:GetWidth() - 14, listH);
-        mainWindow.scrollBar:SetPosition(mainWindow.panelMissions:GetWidth() - 12, listY);
-        mainWindow.scrollBar:SetSize(12, listH);
-    end
-
-    mainWindow.btnTravelToggle.Click = function()
-        DH.settings.showTravelTray = not DH.settings.showTravelTray;
-        SaveSettings();
-        UpdateTravelTrayLayout();
-    end
-
     -- Scrollable ListBox for Missions
-    local listY = trayToggleY + trayToggleH + 4;
+    local listY = searchY + searchBarH + 4;
     local listH = mainWindow.panelMissions:GetHeight() - listY - 8;
     mainWindow.listBox = Turbine.UI.ListBox();
     mainWindow.listBox:SetParent(mainWindow.panelMissions);
@@ -2420,8 +2177,6 @@ local function CreateMainWindow()
     mainWindow.scrollBar:SetPosition(mainWindow.panelMissions:GetWidth() - 12, listY);
     mainWindow.scrollBar:SetSize(12, listH);
     mainWindow.listBox:SetVerticalScrollBar(mainWindow.scrollBar);
-
-    UpdateTravelTrayLayout();
 
     -- Container for Delving Malice Panel
     mainWindow.panelMalice = Turbine.UI.Control();
@@ -2602,7 +2357,6 @@ RefreshMainWindow = function()
         end
 
         local cardW = mainWindow.listBox:GetWidth();
-        local cardH = 88;
 
         if #filteredList == 0 then
             local emptyCard = Turbine.UI.Control();
@@ -2639,6 +2393,8 @@ RefreshMainWindow = function()
         };
 
         for _, mission in ipairs(filteredList) do
+            local hasPort = (mission.travelSkillId ~= nil and mission.travelSkillId ~= "");
+            local cardH = hasPort and 126 or 88;
             local activeDay = (selectedDay > 0) and selectedDay or ((mission.dayId and mission.dayId > 0) and mission.dayId or autoDay);
             local missionKey = tostring(activeDay) .. ":" .. mission.shortName;
             local isDone = (DH.settings.completedMissions[missionKey] == true);
@@ -2831,7 +2587,8 @@ RefreshMainWindow = function()
             lblTag:SetText(tagText);
 
             local locX = 58 + tagW + 8;
-            local locW = math.max(80, (cardW - 92) - locX);
+            local rightReserve = hasPort and 164 or 92;
+            local locW = math.max(80, (cardW - rightReserve) - locX);
             local lblLoc = Turbine.UI.Label();
             lblLoc:SetParent(card);
             lblLoc:SetPosition(locX, 28);
@@ -2863,10 +2620,59 @@ RefreshMainWindow = function()
                 Turbine.Shell.WriteLine(string.format("<rgb=#55FF55>  Strategy: %s</rgb>", mission.tip or mission.objective));
             end
 
+            if hasPort then
+                local frameW = 57;
+                local frameH = 57;
+                local frameX = cardW - 153;
+                local frameY = 24;
+                btnTip:SetPosition(cardW - 88, frameY + 17);
+
+                local portFrame = Turbine.UI.Control();
+                portFrame:SetParent(card);
+                portFrame:SetPosition(frameX, frameY);
+                portFrame:SetSize(frameW, frameH);
+                portFrame:SetBackground("DelvingHelper/port_frame.tga");
+                portFrame:SetBlendMode(Turbine.UI.BlendMode.AlphaBlend);
+                portFrame:SetMouseVisible(false);
+                portFrame:SetZOrder(1);
+
+                local qs = Turbine.UI.Lotro.Quickslot();
+                qs:SetParent(card);
+                qs:SetPosition(frameX + 11, frameY + 10);
+                qs:SetSize(36, 36);
+                qs:SetZOrder(10);
+                qs:SetAllowDrop(false);
+
+                local function KeepPortVisible()
+                    qs.VisibleChanged = nil;
+                    qs:SetVisible(true);
+                    qs.VisibleChanged = KeepPortVisible;
+                end
+                qs.VisibleChanged = KeepPortVisible;
+                KeepPortVisible();
+
+                pcall(function()
+                    local sc = Turbine.UI.Lotro.Shortcut(Turbine.UI.Lotro.ShortcutType.Skill, mission.travelSkillId);
+                    if sc then
+                        qs:SetShortcut(sc);
+                    end
+                end);
+
+                local lblPort = Turbine.UI.Label();
+                lblPort:SetParent(card);
+                lblPort:SetPosition(frameX - 16, frameY + frameH);
+                lblPort:SetSize(90, 12);
+                lblPort:SetFont(Turbine.UI.Lotro.Font.Verdana10);
+                lblPort:SetTextAlignment(Turbine.UI.ContentAlignment.MiddleCenter);
+                lblPort:SetForeColor(Colors.LightGray);
+                lblPort:SetText(mission.travelLabel or "Port");
+                lblPort:SetMouseVisible(false);
+            end
+
             -- Line 3: Delving Rush Strategy
             local lblObj = Turbine.UI.Label();
             lblObj:SetParent(card);
-            lblObj:SetPosition(58, 52);
+            lblObj:SetPosition(58, hasPort and 96 or 52);
             lblObj:SetSize(cardW - 68, 28);
             lblObj:SetFont(Turbine.UI.Lotro.Font.Verdana12);
             lblObj:SetMultiline(true);
