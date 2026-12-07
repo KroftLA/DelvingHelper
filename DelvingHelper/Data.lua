@@ -1,7 +1,7 @@
 -- ============================================================================
 -- DelvingHelper - Data.lua
 -- Dedicated Delving Writs Farming Database, Rotation Pools & Malice Guide
--- Version 1.5.46 (Strict 7-bit ASCII only)
+-- Version 1.5.47 (Strict 7-bit ASCII only)
 -- ============================================================================
 
 DelvingHelper = DelvingHelper or {};
@@ -329,10 +329,10 @@ D.Missions = {
         estTime = "~1.5-2 min",
         objective = "Free 8 elves from spider cocoons.",
         tip = "BURGLAR TRICK: Stealth through the spider glade, free the 8 cocooned elves without aggroing extra spiders, and claim the delving chest.",
-        burglarDays = { 1, 2, 4, 5, 6, 7 },
+        burglarDays = { 1, 2, 3, 4, 5, 6, 7 },
         burglarDayId = 4,
-        dailyDays = { 1, 2, 4, 5, 6 },
-        dailyPos = { [1] = 16, [2] = 11, [4] = 10, [5] = 6, [6] = 4 },
+        dailyDays = { 1, 2, 3, 4, 5, 6 },
+        dailyPos = { [1] = 16, [2] = 11, [3] = 11, [4] = 10, [5] = 6, [6] = 4 },
         dailyWritRating = "EXTREME (~55 Writs/min)",
         dailyTip = "Stealth or fight through the spider glade, free 8 cocooned elves, and claim the delving chest.",
     },
@@ -351,10 +351,10 @@ D.Missions = {
         estTime = "~2 min",
         objective = "Infiltrate siege camp in stealth, burn all siege engines.",
         tip = "BURGLAR RUSH: Stealth through camp between patrollers, burn all siege weapons without pulling aggro, loot delve chest.",
-        burglarDays = { 1, 2, 4, 5, 6, 7 },
+        burglarDays = { 1, 2, 3, 4, 5, 6, 7 },
         burglarDayId = 4,
-        dailyDays = { 1, 2, 4, 6 },
-        dailyPos = { [1] = 17, [2] = 2, [4] = 11, [6] = 5 },
+        dailyDays = { 1, 2, 3, 4, 6 },
+        dailyPos = { [1] = 17, [2] = 2, [3] = 1, [4] = 11, [6] = 5 },
     },
     {
         name = "Mission: Reclaiming the Vale-watch",

@@ -4,6 +4,12 @@
 
 ---
 
+## What's New in v1.5.47
+
+* **Wednesday Cardolan:** *The Nettinglade* (Andrath) and *Siege-breaking* (Herne) now appear on Wednesday like the other six core Cardolan missions.
+
+---
+
 ## What's New in v1.5.46
 
 * **Return maps on each mission:** The separate travel tray is gone. A mission card shows its return skill when that character has learned it.
@@ -30,7 +36,7 @@
 
 ## 📦 Installation
 
-1. Download the latest release from the [Releases](https://github.com/KroftLA/DelvingHelper/releases) page (`DelvingHelper_v1.5.46.zip`).
+1. Download the latest release from the [Releases](https://github.com/KroftLA/DelvingHelper/releases) page (`DelvingHelper_v1.5.47.zip`).
 2. Extract the archive into your LOTRO plugins folder:
    ```text
    Documents\The Lord of the Rings Online\Plugins\
