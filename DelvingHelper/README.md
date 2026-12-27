@@ -4,6 +4,18 @@
 
 ---
 
+## What's New in v1.5.49
+
+* **Cardolan tab:** Missions are ordered Andrath (Baglan) first, then Herne (Hithriel).
+
+---
+
+## What's New in v1.5.48
+
+* **Sunday:** *Succulent Soldiers* (Setokuli, Valley of Ikorban) added to the daily pool (also Monday and Saturday).
+
+---
+
 ## What's New in v1.5.47
 
 * **Wednesday Cardolan:** *The Nettinglade* (Andrath) and *Siege-breaking* (Herne) now appear on Wednesday like the other six core Cardolan missions.
@@ -36,7 +48,7 @@
 
 ## 📦 Installation
 
-1. Download the latest release from the [Releases](https://github.com/KroftLA/DelvingHelper/releases) page (`DelvingHelper_v1.5.47.zip`).
+1. Download the latest release from the [Releases](https://github.com/KroftLA/DelvingHelper/releases) page (`DelvingHelper_v1.5.49.zip`).
 2. Extract the archive into your LOTRO plugins folder:
    ```text
    Documents\The Lord of the Rings Online\Plugins\

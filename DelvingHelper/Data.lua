@@ -1,7 +1,7 @@
 -- ============================================================================
 -- DelvingHelper - Data.lua
 -- Dedicated Delving Writs Farming Database, Rotation Pools & Malice Guide
--- Version 1.5.47 (Strict 7-bit ASCII only)
+-- Version 1.5.49 (Strict 7-bit ASCII only)
 -- ============================================================================
 
 DelvingHelper = DelvingHelper or {};
@@ -1516,8 +1516,8 @@ D.Missions = {
         travelSkillId = "0x7006C3A1", -- Return to Iridir
         burglarDays = { 1, 6 },
         burglarDayId = 6,
-        dailyDays = { 1, 6 },
-        dailyPos = { [1] = 18, [6] = 50 },
+        dailyDays = { 1, 6, 7 },
+        dailyPos = { [1] = 18, [6] = 50, [7] = 13 },
         dailyTip = "Ring all 3 bells and light all 3 braziers, then defeat the boss at the exit.",
     },
     {
@@ -1665,6 +1665,35 @@ function D.MatchesDay(m, targetDay)
     return false;
 end
 
+-- Andrath (Baglan) first, then Herne (Hithriel) in the Cardolan hub tab.
+function D.CardolanAreaSortKey(m)
+    if not m then return 9 end
+    local loc = string.lower(m.location or "");
+    if string.find(loc, "andrath", 1, true) then return 1 end
+    if string.find(loc, "herne", 1, true) then return 2 end
+    local hubName = string.lower(m.hubName or "");
+    if string.find(hubName, "andrath", 1, true) then return 1 end
+    if string.find(hubName, "herne", 1, true) then return 2 end
+    if m.travelLabel == "Andrath" then return 1 end
+    if m.travelLabel == "Cardolan" then return 2 end
+    return 5;
+end
+
+local function SortCardolanHubMissions(list, allDaysView)
+    if not list or #list < 2 then return end
+    table.sort(list, function(a, b)
+        if allDaysView then
+            local da = a.dayId or 0;
+            local db = b.dayId or 0;
+            if da ~= db then return da < db end
+        end
+        local ka = D.CardolanAreaSortKey(a);
+        local kb = D.CardolanAreaSortKey(b);
+        if ka ~= kb then return ka < kb end
+        return (a.shortName or a.name or "") < (b.shortName or b.name or "");
+    end);
+end
+
 function D.GetBurglarMissions(dayId, hubFilter, speedrunOnly, favorites)
     dayId = dayId or 4;
     hubFilter = hubFilter or "all";
@@ -1777,6 +1806,10 @@ function D.GetBurglarMissions(dayId, hubFilter, speedrunOnly, favorites)
                 end
             end
         end
+    end
+
+    if hubFilter == "cardolan" then
+        SortCardolanHubMissions(result, isAllDays);
     end
 
     return result;
