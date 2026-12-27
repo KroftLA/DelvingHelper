@@ -6,28 +6,8 @@
 
 ## What's New in v1.5.49
 
-* **Cardolan tab:** Missions are ordered Andrath (Baglan) first, then Herne (Hithriel).
-
----
-
-## What's New in v1.5.48
-
 * **Sunday:** *Succulent Soldiers* (Setokuli, Valley of Ikorban) added to the daily pool (also Monday and Saturday).
-
----
-
-## What's New in v1.5.47
-
-* **Wednesday Cardolan:** *The Nettinglade* (Andrath) and *Siege-breaking* (Herne) now appear on Wednesday like the other six core Cardolan missions.
-
----
-
-## What's New in v1.5.46
-
-* **Return maps on each mission:** The separate travel tray is gone. A mission card shows its return skill when that character has learned it.
-* **The Valley of Ikorban:** The Ambarul hub tab is now The Valley of Ikorban.
-* **Sunday:** *Stirring of Spirits* and *The Tearful Tomb*.
-* **Monday:** *Succulent Soldiers* (Setokuli; also listed on Saturday), *Rescue at Gha Nekha* (red border, Khadamul), and *A Moment of Hope* (Ashami, Return to Maurush).
+* **Cardolan tab:** Missions are ordered Andrath (Baglan) first, then Herne (Hithriel).
 
 ---
 
